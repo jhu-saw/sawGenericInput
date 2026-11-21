@@ -1,6 +1,7 @@
 #include <sawGenericInput/mtsEvdev.h>
 #include <cisstMultiTask/mtsManagerLocal.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
+#include <cisstOSAbstraction/osaTime.h>
 #include <linux/input-event-codes.h>
 #include <fstream>
 #include <iostream>
@@ -104,6 +105,7 @@ void TestFanout(const std::string & filename) {
     for (const auto & name : {"Primary", "Secondary", "Input"}) {
         Check(manager->Connect("FanoutListener", name, "Evdev", name), "connect fanout interface");
     }
+    const double beforeInput = getTimestamp(std::chrono::steady_clock::now());
     device.HandleKey(KEY_A, 1, 1000);
     device.HandleKey(KEY_A, 1, 2000);
     device.HandleKey(KEY_A, 2, 3000);
@@ -111,6 +113,12 @@ void TestFanout(const std::string & filename) {
     Check(listener.Primary.size() == 1 && listener.Secondary.size() == 1 && listener.Frames.empty(),
           "fanout ignores duplicate presses and repeats, aggregate waits for report");
     device.Frame();
+    const double afterInput = getTimestamp(std::chrono::steady_clock::now());
+    Check(listener.Primary.front().Timestamp() >= beforeInput
+          && listener.Primary.front().Timestamp() <= afterInput
+          && listener.Frames.back().Timestamp() >= beforeInput
+          && listener.Frames.back().Timestamp() <= afterInput,
+          "button and aggregate timestamps use the cisst steady-clock epoch");
     const auto & pressed = listener.Frames.back().DigitalInputs();
     Check(pressed.size() == 2 && pressed.at(0) && pressed.at(1), "one digital slot per physical button");
     device.HandleKey(KEY_A, 0, 101000);

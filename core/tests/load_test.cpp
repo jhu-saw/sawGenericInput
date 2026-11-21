@@ -1,6 +1,6 @@
 #include <cisstMultiTask/mtsManagerLocal.h>
 #include <cisstMultiTask/mtsComponent.h>
-#include <cisstCommon/cmnPath.h>
+#include <cisstCommon/cmnSearchPath.h>
 #include <json/json.h>
 #include <iostream>
 
@@ -16,7 +16,7 @@ int main(int argc, char ** argv) {
     component["constructor-arg"]["Period"] = 0.002;
     component["configure-parameter"] = argv[2];
     auto * manager = mtsManagerLocal::GetInstance();
-    cmnPath path;
+    cmnSearchPath path;
     if (!manager->ConfigureJSON(configuration, path)) {
         return 1;
     }

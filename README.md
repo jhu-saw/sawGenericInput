@@ -30,8 +30,9 @@ use the `sawGenericInput` namespace.
 
 See [jhu-saw/vcs](https://github.com/jhu-saw/vcs) for download and build instructions.
 
-Requires Linux, cisst 1.5 with JSON support, a C++17 compiler, CMake, pkg-config,
-jsoncpp, and libevdev. The additional Ubuntu development packages are
+Requires Linux, cisst2 with JSON support, a C++17 compiler, CMake, pkg-config,
+jsoncpp, and libevdev. `prmInputData` uses standard containers for its analog
+and digital inputs. The additional Ubuntu development packages are
 `libevdev-dev` and `libjsoncpp-dev`.
 
 Options:

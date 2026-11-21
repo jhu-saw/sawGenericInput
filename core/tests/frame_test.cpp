@@ -7,6 +7,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <cstdio>
+#include <sstream>
 #include <unistd.h>
 
 static void Check(bool ok, const char * message) {
@@ -95,6 +96,19 @@ int main(int argc, char ** argv) {
         const auto & data = listener.Frames.back();
         Check(data.Valid() && data.AnalogInputs().at(0) == 1234 && data.AnalogInputs().at(1) == 32767
               && data.DigitalInputs().at(0) && data.DigitalInputs().at(1), "ordered coherent snapshot");
+        std::stringstream serialized;
+        data.SerializeRaw(serialized);
+        prmInputData restored;
+        restored.DeSerializeRaw(serialized);
+        Check(restored.Valid() && restored.Timestamp() == data.Timestamp()
+              && restored.AnalogInputs() == data.AnalogInputs()
+              && restored.DigitalInputs() == data.DigitalInputs(), "standard-container binary round trip");
+        Json::Value json;
+        data.SerializeTextJSON(json);
+        restored = prmInputData();
+        restored.DeSerializeTextJSON(json);
+        Check(restored.AnalogInputs() == data.AnalogInputs()
+              && restored.DigitalInputs() == data.DigitalInputs(), "standard-container JSON round trip");
         device.HandleEvent(EV_ABS, ABS_X, 9999, 5);
         prmInputData read;
         listener.Read(read);

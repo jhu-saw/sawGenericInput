@@ -1,9 +1,10 @@
 #include <sawGenericInput/mtsEvdev.h>
 #include <cisstMultiTask/mtsInterfaceProvided.h>
-#include <cisstMultiTask/mtsManagerLocal.h>
+#include <cisstOSAbstraction/osaTime.h>
 #include <libevdev/libevdev.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <filesystem>
@@ -89,10 +90,8 @@ void mtsEvdev::Configure(const sawGenericInput::Configuration & config) {
     }
     sawGenericInput::ValidateConfiguration(selected);
     mConfig = std::move(selected);
-    mPendingData.DigitalInputs().SetSize(mConfig.Buttons.size());
-    mPendingData.DigitalInputs().SetAll(false);
-    mPendingData.AnalogInputs().SetSize(mConfig.Axes.size());
-    mPendingData.AnalogInputs().SetAll(0.0);
+    mPendingData.DigitalInputs().assign(mConfig.Buttons.size(), false);
+    mPendingData.AnalogInputs().assign(mConfig.Axes.size(), 0.0);
     mPendingData.SetValid(false);
     mInputData = mPendingData;
     size_t index = 0;
@@ -100,14 +99,16 @@ void mtsEvdev::Configure(const sawGenericInput::Configuration & config) {
         auto button = std::make_unique<Button>();
         button->State.QuickTapMs = config.QuickTapMs;
         button->Index = index++;
-        button->Events.resize(config.Interfaces.size());
+        button->Events.reserve(config.Interfaces.size());
         for (size_t eventIndex = 0; eventIndex < config.Interfaces.size(); ++eventIndex) {
             const auto & name = config.Interfaces[eventIndex];
             auto * provided = AddInterfaceProvided(name);
             if (!provided) {
                 throw std::runtime_error("sawGenericInput: cannot create interface " + name);
             }
-            button->Events[eventIndex].Bind(provided->AddEventWrite("Button", prmEventButton()));
+            auto event = std::make_unique<mtsFunctionWrite>();
+            event->Bind(provided->AddEventWrite("Button", prmEventButton()));
+            button->Events.push_back(std::move(event));
         }
         mButtons.emplace(config.Code, std::move(button));
     }
@@ -117,12 +118,12 @@ void mtsEvdev::Configure(const sawGenericInput::Configuration & config) {
 void mtsEvdev::Emit(Button & button, prmEventButton::EventType type) {
     prmEventButton event(type);
     event.SetValid(true);
-    // cisst timestamps use the manager's relative time, independently of
-    // the kernel monotonic timestamps used to measure tap duration.
-    event.SetTimestamp(mtsManagerLocal::GetInstance()->GetTimeServer().GetRelativeTime());
+    // Use the same steady-clock epoch as cisst state tables. Kernel event
+    // timestamps are used separately to measure tap duration.
+    event.SetTimestamp(getTimestamp(std::chrono::steady_clock::now()));
     for (const auto & output : button.Events) {
-        if (output.IsValid()) {
-            output(event);
+        if (output->IsValid()) {
+            (*output)(event);
         }
     }
 }
@@ -161,7 +162,7 @@ void mtsEvdev::HandleAbsolute(unsigned int code, int value) {
 
 void mtsEvdev::PublishInput(bool valid) {
     mPendingData.SetValid(valid);
-    mPendingData.SetTimestamp(mtsManagerLocal::GetInstance()->GetTimeServer().GetRelativeTime());
+    mPendingData.SetTimestamp(getTimestamp(std::chrono::steady_clock::now()));
     mInputData = mPendingData;
     mInputEvent(mInputData);
     mFrameDirty = false;
@@ -174,8 +175,8 @@ void mtsEvdev::HandleReport(void) {
 }
 
 void mtsEvdev::InvalidateInput(void) {
-    mPendingData.DigitalInputs().SetAll(false);
-    mPendingData.AnalogInputs().SetAll(0.0);
+    std::fill(mPendingData.DigitalInputs().begin(), mPendingData.DigitalInputs().end(), false);
+    std::fill(mPendingData.AnalogInputs().begin(), mPendingData.AnalogInputs().end(), 0.0);
     PublishInput(false);
 }
 

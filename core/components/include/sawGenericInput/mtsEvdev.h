@@ -40,7 +40,7 @@ protected:
 private:
     struct Button {
         sawGenericInput::ButtonState State;
-        std::vector<mtsFunctionWrite> Events;
+        std::vector<std::unique_ptr<mtsFunctionWrite>> Events;
         size_t Index = 0;
     };
     void Init(void);

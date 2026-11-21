@@ -12,8 +12,6 @@
 find_package (cisst 1.5 REQUIRED COMPONENTS
   cisstCommon
   cisstCommonQt
-  cisstVector
-  cisstNumerical
   cisstOSAbstraction
   cisstMultiTask
   cisstMultiTaskQt

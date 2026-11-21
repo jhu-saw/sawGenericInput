@@ -11,7 +11,6 @@
 find_package (cisst 1.5 REQUIRED COMPONENTS
   cisstCommon
   cisstCommonQt
-  cisstVector
   cisstMultiTask
   cisstParameterTypes)
 if (CISST_QT_VERSION STREQUAL "6")

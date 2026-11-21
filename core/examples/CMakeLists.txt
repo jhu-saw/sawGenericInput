@@ -14,7 +14,6 @@ project (sawGenericInputExamples VERSION 1.0.0)
 
 find_package (cisst 1.5 REQUIRED COMPONENTS
   cisstCommon
-  cisstVector
   cisstOSAbstraction
   cisstMultiTask
   cisstParameterTypes)

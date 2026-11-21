@@ -14,7 +14,6 @@ project (sawGenericInput VERSION 1.0.0)
 
 set (REQUIRED_CISST_LIBRARIES
   cisstCommon
-  cisstVector
   cisstOSAbstraction
   cisstMultiTask
   cisstParameterTypes)

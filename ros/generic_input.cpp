@@ -16,17 +16,18 @@ http://www.cisst.org/cisst/license.txt.
 --- end cisst license ---
 */
 
-#include <cisstCommon/cmnPath.h>
+#include <cisstCommon/cmnSearchPath.h>
 #include <cisstCommon/cmnUnits.h>
 #include <cisstCommon/cmnCommandLineOptions.h>
 #include <cisstCommon/cmnQt.h>
 
-#include <cisstMultiTask/mtsTaskManager.h>
+#include <cisstMultiTask/mtsManagerLocal.h>
 #include <cisstMultiTask/mtsSystemQtWidget.h>
 #include <cisstParameterTypes/prmInputDataQtWidget.h>
 
 #include <sawGenericInput/mtsEvdev.h>
 
+#include <filesystem>
 #include <QApplication>
 #include <QMainWindow>
 
@@ -108,18 +109,18 @@ int main(int argc, char * argv[])
     std::string configPath = "";
     // if there's a config file passed as argument, try to locate it
     if (configFile != "") {
-        if (cmnPath::Exists(configFile)) {
+        if (std::filesystem::exists(configFile)) {
             configPath = configFile;
         } else {
             // search in current working directory and source tree
-            cmnPath searchPath;
-            searchPath.Add(cmnPath::GetWorkingDirectory());
-            searchPath.Add(std::string(SAW_GENERIC_INPUT_SHARE_DIR), cmnPath::TAIL);
-            configPath = searchPath.Find(configFile);
+            cmnSearchPath searchPath;
+            searchPath.Add(std::filesystem::current_path());
+            searchPath.Add(std::string(SAW_GENERIC_INPUT_SHARE_DIR), cmnSearchPath::Position::TAIL);
+            configPath = searchPath.Find(configFile).string();
             // if still empty
             if (configPath.empty()) {
                 std::cerr << "Failed to find configuration file \"" << configFile << "\"" << std::endl
-                          << "Searched in: " << configPath << std::endl;
+                          << "Searched in: " << searchPath << std::endl;
                 return 1;
             }
         }
@@ -134,7 +135,7 @@ int main(int argc, char * argv[])
     }
 
     // add the components to the component manager
-    mtsManagerLocal * componentManager = mtsComponentManager::GetInstance();
+    mtsManagerLocal * componentManager = mtsManagerLocal::GetInstance();
     componentManager->AddComponent(joystick);
 
     // GUI
