@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #ifndef _sawGenericInput_Configuration_h
 #define _sawGenericInput_Configuration_h
 #include <string>

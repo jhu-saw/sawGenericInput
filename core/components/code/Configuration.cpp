@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <sawGenericInput/Configuration.h>
 #include <json/json.h>
 #include <libevdev/libevdev.h>

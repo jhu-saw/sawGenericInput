@@ -1,5 +1,11 @@
 # sawGenericInput
 
+## License
+
+You may use the SAW-authored code under either the [MIT License](LICENSE) or the
+[CISST Software License Agreement](LICENSE-CISST), at your option.
+`LicenseRef-CISST` in source headers refers to `LICENSE-CISST`.
+
 cisst/SAW input through `mtsEvdev`: Linux physical keyboards, pedals, joystick
 buttons, axes, triggers, and hats via libevdev. All devices use the same JSON
 configuration format and `core/share/saw-evdev.schema.json`.
