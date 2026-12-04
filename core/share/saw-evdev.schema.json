@@ -1,5 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "SPDX-License-Identifier: MIT OR LicenseRef-CISST",
   "title": "sawGenericInput evdev configuration",
   "type": "object",
   "additionalProperties": false,

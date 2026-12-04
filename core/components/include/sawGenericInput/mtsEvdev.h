@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #ifndef _mtsEvdev_h
 #define _mtsEvdev_h
 #include <cisstMultiTask/mtsTaskPeriodic.h>
