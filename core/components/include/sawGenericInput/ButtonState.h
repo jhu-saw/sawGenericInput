@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #ifndef _sawGenericInput_ButtonState_h
 #define _sawGenericInput_ButtonState_h
 
