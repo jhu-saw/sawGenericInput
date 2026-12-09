@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>saw_generic_input</name>
+  <version>1.0.0</version>
+  <description>sawGenericInput core library</description>
+  <maintainer email="anton.deguet@jhu.edu">Anton Deguet</maintainer>
+  <license>MIT</license>
+  <license>LicenseRef-CISST</license>
+  <url>https://github.com/jhu-saw/sawGenericInput</url>
+
+  <depend>cisst</depend>
+  <depend>libevdev-dev</depend>
+  <depend>libjsoncpp-dev</depend>
+  <build_depend>pkg-config</build_depend>
+
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>
