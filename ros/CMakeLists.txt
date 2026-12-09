@@ -89,6 +89,8 @@ install (TARGETS generic_input
   INCLUDES DESTINATION include)
 
 if (ROS_VERSION EQUAL 2)
-  ament_target_dependencies (generic_input ${ROS2_depends})
+  foreach (_dep ${ROS2_depends})
+    target_link_libraries (generic_input ${${_dep}_TARGETS})
+  endforeach ()
   ament_package ()
 endif ()
