@@ -99,9 +99,10 @@ int main(int argc, char ** argv) {
         Check(data.Valid() && data.AnalogInputs().at(0) == 1234 && data.AnalogInputs().at(1) == 32767
               && data.DigitalInputs().at(0) && data.DigitalInputs().at(1), "ordered coherent snapshot");
         std::stringstream serialized;
-        data.SerializeRaw(serialized);
+        data.SerializeBinary(serialized);
+        const cmnDataFormat format;
         prmInputData restored;
-        restored.DeSerializeRaw(serialized);
+        restored.DeSerializeBinary(serialized, format, format);
         Check(restored.Valid() && restored.Timestamp() == data.Timestamp()
               && restored.AnalogInputs() == data.AnalogInputs()
               && restored.DigitalInputs() == data.DigitalInputs(), "standard-container binary round trip");
