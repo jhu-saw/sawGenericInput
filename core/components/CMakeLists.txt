@@ -10,9 +10,6 @@ set (REQUIRED_CISST_LIBRARIES
   cisstMultiTask
   cisstParameterTypes)
 find_package (cisst 1.5 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
-if (NOT CISST_HAS_JSON)
-  message (FATAL_ERROR "sawGenericInput requires cisst to be built with JSON")
-endif ()
 
 find_package (PkgConfig REQUIRED)
 pkg_check_modules (EVDEV REQUIRED IMPORTED_TARGET libevdev)
