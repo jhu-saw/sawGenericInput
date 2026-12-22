@@ -2,6 +2,10 @@
 # Copyright (c) 2026 Johns Hopkins University
 
 cmake_minimum_required (VERSION 3.16)
+if (POLICY CMP0144)
+  cmake_policy (SET CMP0144 NEW)
+  set (CMAKE_POLICY_DEFAULT_CMP0144 NEW)
+endif ()
 project (saw_generic_input_ros VERSION 1.0.0)
 
 # first test for ROS1
@@ -88,6 +92,8 @@ install (TARGETS generic_input
   INCLUDES DESTINATION include)
 
 if (ROS_VERSION EQUAL 2)
-  ament_target_dependencies (generic_input ${ROS2_depends})
+  foreach (_dep ${ROS2_depends})
+    target_link_libraries (generic_input ${${_dep}_TARGETS})
+  endforeach ()
   ament_package ()
 endif ()
