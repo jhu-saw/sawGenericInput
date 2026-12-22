@@ -22,11 +22,9 @@
 int main(int argc, char * argv[])
 {
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mtsEvdev*", CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cerr, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("mtsEvdev", spdlog::level::trace);
+    cmnLog::AddStdErr(spdlog::level::warn);
 
     // parse options
     cmnCommandLineOptions options;
@@ -124,7 +122,7 @@ int main(int argc, char * argv[])
 
     // custom user component
     if (!componentManager->ConfigureJSON(managerConfig)) {
-        CMN_LOG_INIT_ERROR << "Configure: failed to configure component-manager, check cisstLog for error messages" << std::endl;
+        cmnLog::Logger()->error("Configure: failed to configure component-manager, check cisstLog for error messages");
         return -1;
     }
 

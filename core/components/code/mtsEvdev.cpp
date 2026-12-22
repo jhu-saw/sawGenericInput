@@ -249,7 +249,7 @@ void mtsEvdev::InhibitHeld(void) {
 
 void mtsEvdev::Error(const std::string & message) {
     if (message != mLastError) {
-        CMN_LOG_CLASS_RUN_ERROR << message << std::endl;
+        this->Logger()->error("{}", message);
         mStatus->SendError(message);
         mLastError = message;
     }

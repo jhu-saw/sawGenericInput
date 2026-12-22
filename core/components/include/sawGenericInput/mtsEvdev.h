@@ -15,7 +15,7 @@
 
 struct libevdev;
 class CISST_EXPORT mtsEvdev : public mtsTaskPeriodic {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT)
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG)
 public:
     explicit mtsEvdev(const std::string & name = "Evdev", double period = 0.002);
     explicit mtsEvdev(const mtsTaskPeriodicConstructorArg & arg);
